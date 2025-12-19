@@ -348,9 +348,9 @@ Output penting yang dihasilkan notebook:
 - Evaluasi + tabel perbandingan metrik (`model_comparison.csv`)
 
 
-## Live Demo (Optional)
+## Live Demo
 
-- Link: *(isi jika sudah dideploy, mis. Streamlit Community Cloud / Hugging Face Spaces)*
+- https://huggingface.co/spaces/Voire/baldur-gate-3-sentiment-analysis
 
 ---
 
