@@ -29,7 +29,7 @@ streamlit run src/main.py
 - [Langkah Instalasi](#langkah-instalasi)
 - [Menjalankan Website Secara Lokal](#menjalankan-website-secara-lokal)
 - [Notebook Pelatihan & Evaluasi](#notebook-pelatihan--evaluasi)
-- [Live Demo (Optional)](#live-demo-optional)
+- [Live Demo ](#live-demo)
 - [Kredit](#kredit)
 
 ---
