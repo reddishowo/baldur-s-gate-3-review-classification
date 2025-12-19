@@ -1,0 +1,6 @@
+# Ignore trained models
+model/
+models/
+*.h5
+*.bin
+*.safetensors
