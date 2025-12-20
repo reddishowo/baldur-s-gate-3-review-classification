@@ -289,4 +289,3 @@ Proyek ini tidak mungkin terwujud tanpa sumber daya luar biasa berikut:
 <p align="center">
   <i>"May Mystra bless upon you, fellow data-wizard."</i> 🧙‍♂️
 </p>
-```
