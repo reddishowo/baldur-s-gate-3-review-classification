@@ -1,18 +1,25 @@
 import streamlit as st
 import numpy as np
 import pickle
-import tensorflow as tf
 import os
+
+# --- ADDITIONAL IMPORTS FOR PYTORCH ---
 import torch
 import torch.nn as nn
 import re
 
-# --- CRITICAL FIX FOR KERAS 3 VS 2 ---
+# 1. Set Envars before importing any tensor libraries
 os.environ["TF_USE_LEGACY_KERAS"] = "1"
+
+# 2. Import the legacy keras specifically
 import tf_keras
-from tensorflow.keras.preprocessing.sequence import pad_sequences # type: ignore
-from transformers import DistilBertTokenizer, TFDistilBertForSequenceClassification
-from transformers import BertTokenizer, TFBertForSequenceClassification
+import tensorflow as tf
+
+# 3. Use tf_keras for preprocessing to match the model's expectation
+from tf_keras.preprocessing.sequence import pad_sequences
+
+from transformers.models.auto.tokenization_auto import AutoTokenizer
+from transformers import TFDistilBertForSequenceClassification, TFBertForSequenceClassification
 
 # Page Config
 st.set_page_config(page_title="BG3 Sentiment Analysis", page_icon="🎲", layout="wide")
@@ -44,12 +51,16 @@ class LSTMClassifier(nn.Module):
 
 @st.cache_resource
 def load_lstm_resources():
-    # Load Tokenizer
     with open('./model/tokenizer.pickle', 'rb') as handle:
         tokenizer = pickle.load(handle)
-    # Load Model (using tf_keras to be safe)
-    model = tf.keras.models.load_model('./model/lstm_model.h5')
+
+    model = tf_keras.models.load_model(
+        './model/lstm_model.h5',
+        compile=False
+    )
+
     return tokenizer, model
+
 
 @st.cache_resource
 def load_pytorch_resources():
@@ -68,14 +79,18 @@ def load_pytorch_resources():
 
 @st.cache_resource
 def load_distilbert_resources():
-    tokenizer = DistilBertTokenizer.from_pretrained('./model/model_distilbert_finetuned')
-    model = TFDistilBertForSequenceClassification.from_pretrained('./model/model_distilbert_finetuned')
+    tokenizer = AutoTokenizer.from_pretrained('./model/model_distilbert_finetuned')
+    model = TFDistilBertForSequenceClassification.from_pretrained(
+        './model/model_distilbert_finetuned'
+    )
     return tokenizer, model
 
 @st.cache_resource
 def load_bert_resources():
-    tokenizer = BertTokenizer.from_pretrained('./model/model_bert_finetuned')
-    model = TFBertForSequenceClassification.from_pretrained('./model/model_bert_finetuned')
+    tokenizer = AutoTokenizer.from_pretrained('./model/model_bert_finetuned')
+    model = TFBertForSequenceClassification.from_pretrained(
+        './model/model_bert_finetuned'
+    )
     return tokenizer, model
 
 # --- SIDEBAR ---
@@ -102,12 +117,17 @@ if st.button("Analyze Sentiment"):
             try:
                 prediction_score = 0.0
                 
-                # --- LOGIC FOR LSTM ---
+                # --- LOGIC FOR LSTM (TENSORFLOW) ---
                 if model_option == "Neural Network (LSTM - TensorFlow)":
+                    st.warning(
+                            "⚠️ The TensorFlow LSTM model is currently experiencing compatibility issues "
+                            "and may not work as expected. Please consider using the PyTorch LSTM or "
+                            "BERT-based models instead."
+                        )
                     tokenizer, model = load_lstm_resources()
                     # Preprocess
                     seq = tokenizer.texts_to_sequences([user_input])
-                    padded = pad_sequences(seq, maxlen=150)
+                    padded = pad_sequences(seq, maxlen=150) # Must match training length
                     # Predict
                     prediction_score = model.predict(padded)[0][0]
 
