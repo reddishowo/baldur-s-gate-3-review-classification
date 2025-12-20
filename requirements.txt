@@ -1,15 +1,8 @@
-# Core
 streamlit==1.52.2
-numpy==1.24.4
+numpy==1.24.3
 pandas==2.0.3
-
-# PyTorch (CPU)
 torch==2.1.2
-
-# TensorFlow (Keras 2 ONLY)
 tensorflow==2.13.1
-tf-keras==2.13.1
-
-# Transformers 
+tensorflow-io-gcs-filesystem==0.31.0
 transformers==4.38.2
 protobuf<4.25
