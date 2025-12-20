@@ -4,3 +4,4 @@ tf-keras
 transformers
 numpy
 pandas
+torch
