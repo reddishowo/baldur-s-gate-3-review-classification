@@ -180,9 +180,9 @@ Evaluasi dilakukan menggunakan metrik Accuracy, Precision, Recall, dan F1-Score.
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 | :--- | :---: | :---: | :---: | :---: |
-| **BERT Base** | **0.9552** | **0.9543** | 0.9552 | **0.9547** |
+| **BERT Base** | **0.9552** | **0.9543** | 0.9552 | 0.9547 |
 | DistilBERT | 0.9492 | 0.9483 | 0.9492 | 0.9487 |
-| LSTM (TensorFlow) | 0.9232 | 0.9521 | 0.9610 | 0.9565 |
+| LSTM (TensorFlow) | 0.9232 | 0.9521 | 0.9610 | **0.9565** |
 | LSTM (PyTorch) | 0.9130 | 0.9403 | **0.9622** | 0.9511 |
 
 ### 💡 Analisis Singkat
