@@ -107,7 +107,7 @@ if st.button("Analyze Sentiment"):
                     tokenizer, model = load_lstm_resources()
                     # Preprocess
                     seq = tokenizer.texts_to_sequences([user_input])
-                    padded = pad_sequences(seq, maxlen=150) # Must match training length
+                    padded = pad_sequences(seq, maxlen=150)
                     # Predict
                     prediction_score = model.predict(padded)[0][0]
 
@@ -133,6 +133,7 @@ if st.button("Analyze Sentiment"):
                     tensor_input = torch.tensor(token_ids, dtype=torch.long).unsqueeze(0)
                     with torch.no_grad():
                         prediction_score = model(tensor_input).item()
+
                 # --- LOGIC FOR DISTILBERT ---
                 elif model_option == "DistilBERT (Transfer Learning)":
                     tokenizer, model = load_distilbert_resources()
