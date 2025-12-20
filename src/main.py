@@ -3,6 +3,9 @@ import numpy as np
 import pickle
 import tensorflow as tf
 import os
+import torch
+import torch.nn as nn
+import re
 
 # --- CRITICAL FIX FOR KERAS 3 VS 2 ---
 os.environ["TF_USE_LEGACY_KERAS"] = "1"
@@ -18,6 +21,25 @@ st.set_page_config(page_title="BG3 Sentiment Analysis", page_icon="🎲", layout
 st.title("🎲 Baldur's Gate 3 Review Classification")
 st.markdown("Enter a Steam review below to see if the sentiment is **Positive** or **Negative**.")
 
+# ==========================================
+# [NEW] PYTORCH ARCHITECTURE DEFINITION
+# ==========================================
+class LSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, embedding_dim, hidden_dim, output_dim, n_layers, dropout):
+        super(LSTMClassifier, self).__init__()
+        self.embedding = nn.Embedding(vocab_size, embedding_dim, padding_idx=0)
+        self.lstm = nn.LSTM(embedding_dim, hidden_dim, num_layers=n_layers, 
+                            bidirectional=False, dropout=dropout, batch_first=True)
+        self.fc = nn.Linear(hidden_dim, output_dim)
+        self.dropout = nn.Dropout(dropout)
+        self.sigmoid = nn.Sigmoid()
+        
+    def forward(self, text):
+        embedded = self.embedding(text)
+        output, (hidden, cell) = self.lstm(embedded)
+        final_hidden = self.dropout(hidden[-1])
+        return self.sigmoid(self.fc(final_hidden))
+
 # --- LOAD MODELS (Cached for Speed) ---
 
 @st.cache_resource
@@ -28,6 +50,21 @@ def load_lstm_resources():
     # Load Model (using tf_keras to be safe)
     model = tf.keras.models.load_model('./model/lstm_model.h5')
     return tokenizer, model
+
+@st.cache_resource
+def load_pytorch_resources():
+    # [NEW] Load Manual Vocab for PyTorch
+    with open('./model/pytorch_vocab.pkl', 'rb') as f:
+        vocab = pickle.load(f)
+    
+    # Init Model (Hyperparams must match training exactly)
+    VOCAB_SIZE = len(vocab) + 1
+    model = LSTMClassifier(VOCAB_SIZE, 100, 100, 1, 1, 0.2)
+    
+    # Load Weights (Safe for CPU deployment)
+    model.load_state_dict(torch.load('./model/pytorch_lstm_model.pth', map_location=torch.device('cpu')))
+    model.eval()
+    return vocab, model
 
 @st.cache_resource
 def load_distilbert_resources():
@@ -45,7 +82,12 @@ def load_bert_resources():
 st.sidebar.header("Model Configuration")
 model_option = st.sidebar.selectbox(
     "Choose a Model for Prediction:",
-    ("Neural Network (LSTM)", "DistilBERT (Transfer Learning)", "BERT Base (Transfer Learning)")
+    (
+        "Neural Network (LSTM - TensorFlow)", 
+        "Neural Network (LSTM - PyTorch)", 
+        "DistilBERT (Transfer Learning)", 
+        "BERT Base (Transfer Learning)"
+    )
 )
 
 # --- MAIN INTERFACE ---
@@ -61,7 +103,7 @@ if st.button("Analyze Sentiment"):
                 prediction_score = 0.0
                 
                 # --- LOGIC FOR LSTM ---
-                if model_option == "Neural Network (LSTM)":
+                if model_option == "Neural Network (LSTM - TensorFlow)":
                     tokenizer, model = load_lstm_resources()
                     # Preprocess
                     seq = tokenizer.texts_to_sequences([user_input])
@@ -69,6 +111,28 @@ if st.button("Analyze Sentiment"):
                     # Predict
                     prediction_score = model.predict(padded)[0][0]
 
+                # --- LOGIC FOR LSTM (PYTORCH) ---
+                elif model_option == "Neural Network (LSTM - PyTorch)":
+                    vocab, model = load_pytorch_resources()
+                    
+                    # 1. Manual Tokenization
+                    text_clean = re.sub(r'[^a-zA-Z\s]', '', user_input.lower())
+                    tokens = text_clean.split()
+                    
+                    # 2. Convert to IDs
+                    token_ids = [vocab.get(t, vocab.get('<UNK>', 0)) for t in tokens]
+                    
+                    # 3. Padding (Manual list manipulation)
+                    max_len = 150
+                    if len(token_ids) < max_len:
+                        token_ids = token_ids + [0] * (max_len - len(token_ids))
+                    else:
+                        token_ids = token_ids[:max_len]
+                        
+                    # 4. Predict
+                    tensor_input = torch.tensor(token_ids, dtype=torch.long).unsqueeze(0)
+                    with torch.no_grad():
+                        prediction_score = model(tensor_input).item()
                 # --- LOGIC FOR DISTILBERT ---
                 elif model_option == "DistilBERT (Transfer Learning)":
                     tokenizer, model = load_distilbert_resources()
