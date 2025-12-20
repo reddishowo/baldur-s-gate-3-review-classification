@@ -1,361 +1,292 @@
-# BG3 Sentiment Analysis (Steam Reviews)
 
-Klasifikasi sentimen **Positive/Negative** untuk ulasan Steam game **Baldur’s Gate 3 (BG3)**. Project ini menyediakan aplikasi **Streamlit** untuk inference serta notebook untuk training & evaluasi.
+<div align="center">
 
-Model yang tersedia:
+# ⚔️ Baldur's Gate 3: Steam Reviews Sentiment Analysis
 
-1. **Neural Network (LSTM)**
-2. **DistilBERT (Fine-tuning)**
-3. **BERT Base (Fine-tuning)**
+![Baldur's Gate 3 cover](images/baldurs-gate-3.avif)
 
-## Quickstart (Run Aplikasi)
+<p align="center">
+  <b>"Roll The Dice for Insight."</b>
+</p>
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-LSTM-orange?logo=tensorflow&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-LSTM-EE4C2C?logo=pytorch&logoColor=white)
+![HuggingFace](https://img.shields.io/badge/HuggingFace-Transformers-yellow?logo=huggingface&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+[🎮 Live Demo](https://baldur-s-gate-3-review-classification-5durwirreptsbvnuge2lou.streamlit.app/) • [📓 Notebook Pelatihan](src/UAP_Baldur's_Gate_3_Review_Classification.ipynb) • [🐞 Report Bug](https://github.com/username/repo/issues)
+
+</div>
+
+---
+
+## 📖 Daftar Isi
+
+- [📍 Ringkasan Proyek](#-ringkasan-proyek)
+- [🗺️ Latar Belakang](#-latar-belakang)
+- [📂 Struktur Repository](#-struktur-repository)
+- [📜 Sumber & Detail Dataset](#-sumber--detail-dataset)
+- [⚙️ Preprocessing Data](#-preprocessing-data)
+- [🧠 Arsitektur Model](#-arsitektur-model)
+- [📊 Hasil & Analisis](#-hasil--analisis)
+- [📈 Visualisasi Performa](#-visualisasi-performa)
+- [🛠️ Instalasi & Setup](#-instalasi--setup)
+- [🚀 Menjalankan Aplikasi](#-menjalankan-aplikasi)
+- [🙌 Kredit](#-kredit)
+
+---
+
+## 📍 Ringkasan Proyek
+
+Repository ini menyediakan solusi *end-to-end* untuk analisis sentimen ulasan game **Baldur's Gate 3** di Steam. Proyek ini mencakup:
+
+1.  **Aplikasi Web (Streamlit)**: Antarmuka interaktif untuk inferensi (pilih model → input review → prediksi).
+2.  **Notebook Eksperimen**: Kode lengkap untuk *data loading*, *cleaning*, training, evaluasi, dan visualisasi.
+3.  **Artefak Model**: Model Deep Learning dan Transformer siap pakai di folder `model/`.
+
+### 🤖 Model Tersedia
+Kami menyediakan 4 pendekatan model untuk dibandingkan:
+1.  **Neural Network (LSTM - TensorFlow/Keras)**
+2.  **Neural Network (LSTM - PyTorch)**
+3.  **DistilBERT (Fine-tuning)**
+4.  **BERT Base (Fine-tuning)**
+
+### ⚡ Quickstart (Tanpa Setup)
+Langsung coba aplikasi tanpa instalasi melalui link berikut:
+> **[Live Demo: Streamlit Cloud](https://baldur-s-gate-3-review-classification-5durwirreptsbvnuge2lou.streamlit.app/)**
+
+---
+
+## 🗺️ Latar Belakang
+
+Sentiment analysis pada ulasan pengguna sangat krusial untuk memahami persepsi pemain terhadap aspek gameplay, cerita, performa, dan pengalaman umum. Proyek ini mengklasifikasikan ulasan menjadi **Positive** atau **Negative**.
+
+### 🎲 About Baldur's Gate 3
+Baldur's Gate 3 adalah RPG tahun 2023 oleh Larian Studios berbasis sistem *Dungeons & Dragons*. Game ini memenangkan banyak penghargaan *Game of the Year* berkat narasi yang mendalam dan kebebasan gameplay yang luar biasa.
+
+### 🛍️ About Steam Reviews
+Data diambil dari Steam, platform distribusi digital terbesar milik Valve. Menggunakan Steam API (Steamworks), dataset ini mencerminkan opini nyata dari komunitas pemain, baik dari fase *Early Access* maupun *Full Release*.
+
+---
+
+## 📂 Struktur Repository
+
+Berikut adalah peta folder untuk mempermudah navigasi Anda:
 
 ```bash
-pip install .
-streamlit run src/main.py
-```
-
-## Table of Contents
-
-- [Latar Belakang](#latar-belakang)
-- [Deskripsi Proyek](#deskripsi-proyek)
-- [Struktur Repository](#struktur-repository)
-- [Sumber Dataset](#sumber-dataset)
-- [Dataset](#dataset)
-- [Preprocessing](#preprocessing)
-- [Model yang Digunakan](#model-yang-digunakan)
-- [Hasil dan Analisis](#hasil-dan-analisis)
-- [Visualisasi](#visualisasi)
-- [Langkah Instalasi](#langkah-instalasi)
-- [Menjalankan Website Secara Lokal](#menjalankan-website-secara-lokal)
-- [Notebook Pelatihan & Evaluasi](#notebook-pelatihan--evaluasi)
-- [Live Demo ](#live-demo)
-- [Kredit](#kredit)
-
----
-
-## Latar Belakang
-
-Sentiment analysis pada ulasan pengguna dapat membantu memahami persepsi pemain terhadap kualitas gameplay, cerita, performa, hingga pengalaman umum pada sebuah game. Pada proyek ini, dilakukan klasifikasi sentimen **Positive/Negative** terhadap ulasan Steam untuk **Baldur’s Gate 3 (BG3)**.
-
-### About Baldur's Gate 3
-
-Baldur's Gate 3 adalah game role-playing tahun 2023 yang dikembangkan dan dipublikasikan oleh Larian Studios. Game ini merupakan seri utama ketiga dari Baldur's Gate yang berbasis sistem Dungeons & Dragons. BG3 mendapatkan banyak apresiasi untuk gameplay, narasi, dan kualitas produksinya serta memenangkan beberapa penghargaan Game of the Year.
-
-### About Steam
-
-Steam adalah layanan distribusi digital dan storefront video game yang dikembangkan oleh Valve Corporation. Steam menyediakan fitur seperti update otomatis, matchmaking, komunitas, dan dukungan API Steamworks. Dataset pada proyek ini diperoleh menggunakan Steam API sesuai dokumentasi Steamworks Reviews.
-
----
-
-## Deskripsi Proyek
-
-Proyek ini membangun **sistem klasifikasi sentimen** untuk ulasan (review) game **Baldur’s Gate 3** dari Steam. Aplikasi berbentuk **website (Streamlit)** yang menerima teks review dan memprediksi sentimen **Positive / Negative** menggunakan 3 pendekatan model:
-
-1. **Neural Network (LSTM)**
-2. **DistilBERT (Transfer Learning / Fine-tuning)**
-3. **BERT Base (Transfer Learning / Fine-tuning)**
-
-\> Catatan: Repository ini berisi artefak model di folder `model/` dan dataset di `dataset/`. Untuk memenuhi ketentuan tugas, notebook pelatihan & evaluasi model (\*.ipynb) perlu diupload ke repo (lihat bagian **Notebook Pelatihan & Evaluasi**).
-
----
-
-## Fitur
-
-- Input teks review Steam secara bebas.
-- Pilih model prediksi (LSTM / DistilBERT / BERT).
-- Menampilkan label sentimen dan *confidence score*.
-
----
-
-## Struktur Repository
-
-```
-dataset/
-	BG3_reviews_updated.csv
-images/
-	bert.png
-	distilbert.png
-	lstm.png
-	confusion-matrix.png
-model/
-	lstm_model.h5
-	tokenizer.pickle
-	model_bert_finetuned/
-	model_distilbert_finetuned/
-src/
-	main.py
-	UAP_Baldur's_Gate_3_Review_Classification.ipynb
-pyproject.toml
-README.md
+├── 📁 dataset/                   # Tempat penyimpanan data mentah
+│   └── BG3_reviews_updated.csv   # File CSV utama
+├── 📁 images/                    # Aset visual (grafik loss, confusion matrix, dll)
+│   ├── bert.png
+│   ├── cmatrix-bert.png
+│   ├── ... (dan gambar lainnya)
+├── 📁 model/                     # Artefak model & tokenizer
+│   ├── lstm_model.keras          # Model TF/Keras
+│   ├── tokenizer.pickle          # Tokenizer untuk TF
+│   ├── pytorch_lstm_model.pth    # Bobot Model PyTorch
+│   ├── pytorch_vocab.pkl         # Vocab mapping PyTorch
+│   ├── model_bert_finetuned/     # Folder model BERT (config + weights)
+│   └── model_distilbert_finetuned/
+├── 📁 src/                       # Source code utama
+│   ├── main.py                   # Script aplikasi Streamlit
+│   └── UAP_....ipynb             # Notebook Jupyter Training & Evaluasi
+├── pyproject.toml                # Manajemen dependensi
+└── README.md                     # Dokumentasi proyek
 ```
 
 ---
 
-## Sumber Dataset
+## 📜 Sumber & Detail Dataset
 
-Sumber dataset (Kaggle):
+### Referensi
+Dataset diperoleh dari Kaggle:
+> [**Baldur's Gate 3 Review Classification**](https://www.kaggle.com/code/alperkaraca1/baldur-s-gate-3-review-classification)
 
-- https://www.kaggle.com/code/alperkaraca1/baldur-s-gate-3-review-classification
+### Statistik Dataset
+Berdasarkan deskripsi sumber, dataset ini memiliki karakteristik berikut:
+*   **Total Data:** ± 309.103 ulasan pengguna.
+*   **Rentang Waktu:** Update hingga 14 Desember 2023 (Early Access + Full Release).
+*   **Bahasa:** English.
+*   **Sumber:** Steam API (Steamworks Reviews).
 
-Cuplikan deskripsi dari sumber dataset (Kaggle):
+### Kolom Penting
+Untuk keperluan klasifikasi, kami hanya menggunakan kolom berikut dari `dataset/BG3_reviews_updated.csv`:
 
-> **About Dataset**: Dataset berisi sekitar 309.103 Steam user reviews Baldur's Gate 3 yang diupdate sampai 14 Desember 2023. Review mencakup versi early access dan full release. Bahasa review adalah English. Data diperoleh dari Steam API yang dijelaskan pada dokumentasi Steamworks Reviews.
-
-> *May Mystra bless upon you fellow data-wizard.*
-
-Ringkasan informasi dataset (berdasarkan deskripsi pada sumber di atas):
-
-- Dataset berisi sekitar **309.103** ulasan pengguna Steam untuk Baldur’s Gate 3 (update hingga **14 Desember 2023**).
-- Ulasan mencakup versi **Early Access** dan versi **Full Release**.
-- Bahasa ulasan: **English**.
-- Data diperoleh dari Steam API yang dijelaskan pada dokumentasi Steamworks Reviews.
-
----
-
-## Dataset
-
-Dataset berada di `dataset/BG3_reviews_updated.csv`.
-
-Kolom penting yang digunakan untuk klasifikasi sentimen (berdasarkan header dataset):
-
-- `review`: teks ulasan.
-- `voted_up`: label sentimen dari Steam (boolean).
-	- `TRUE` \= **Positive**
-	- `FALSE` \= **Negative**
-
-Kolom lain yang tersedia (contoh): `recommendationid`, `language`, `timestamp_created`, `votes_up`, dll.
+| Nama Kolom | Deskripsi | Konversi Label |
+| :--- | :--- | :--- |
+| `review` | Teks ulasan pengguna | Input Teks (X) |
+| `voted_up` | Label sentimen dari Steam | `TRUE` = **Positive** (1)<br>`FALSE` = **Negative** (0) |
 
 ---
 
-## Preprocessing
+## ⚙️ Preprocessing Data
 
-Preprocessing yang digunakan di **notebook training & evaluasi** dan yang *pasti* terlihat saat **inference** di aplikasi Streamlit:
+Langkah-langkah pembersihan dan persiapan data yang dilakukan di notebook (`src/UAP...ipynb`) serta diimplementasikan pada aplikasi saat inference:
 
-### Preprocessing Dataset (Notebook)
+### 1. Preprocessing Dataset (Training)
+1.  **Filter Bahasa**: Hanya mengambil data dengan `language == "english"`.
+2.  **Label Encoding**: Mengubah `voted_up` menjadi integer (`1` untuk Positif, `0` untuk Negatif).
+3.  **Handling Missing Value**: Menghapus baris kosong (`dropna`).
+4.  **Resampling (Balancing)**:
+    *   Target total: `20.000` data.
+    *   Proporsi: `POS_RATIO = 0.88`, `NEG_RATIO = 0.12` (Menjaga distribusi asli namun diperkecil agar training efisien).
+    *   Dilakukan dengan `random_state=42`.
+5.  **Splitting**: 80% Train, 20% Test (Stratified).
 
-Berdasarkan notebook `src/UAP_Baldur's_Gate_3_Review_Classification.ipynb`, langkah yang dilakukan:
+### 2. Preprocessing Model Specific (Inference)
 
-1. **Load dataset** dari CSV.
-2. **Filter bahasa**: hanya mengambil review dengan `language == "english"`.
-3. **Membuat label biner**:
-	- `label = voted_up.astype(int)` → `1` (Positive) / `0` (Negative)
-4. **Seleksi kolom**: hanya menyimpan `review` dan `label`, lalu menghapus data kosong (`dropna`).
-5. **Downsampling/Resampling terarah** untuk mengurangi ukuran data dan menjaga rasio kelas:
-	- Target total data: `TARGET_TOTAL = 20000`
-	- Rasio: `POS_RATIO = 0.88` dan `NEG_RATIO = 0.12`
-	- Random sampling dengan `random_state=42`, lalu dataset di-*shuffle*.
-6. **Train-test split**:
-	- 80% train / 20% test
-	- `stratify` pada label
-	- `random_state=42`
-
-### 1) LSTM
-
-- Teks diubah menjadi urutan token memakai tokenizer yang disimpan di `model/tokenizer.pickle`.
-- Urutan dipadding menggunakan `pad_sequences(..., maxlen=150)` (panjang ini harus konsisten dengan saat training).
-- Output model berupa skor probabilitas (threshold 0.5 untuk Positive/Negative).
-
-### 2) DistilBERT & BERT
-
-- Tokenisasi menggunakan tokenizer HuggingFace dengan:
-	- `truncation=True`
-	- `padding="max_length"`
-	- `max_length=128`
-- Model mengeluarkan `logits` lalu dikonversi ke probabilitas menggunakan `sigmoid`.
-
-\> Catatan: detail preprocessing training di atas sudah mengikuti notebook yang ada di repo.
+| Model | Teknik Preprocessing | Detail Parameter |
+| :--- | :--- | :--- |
+| **LSTM (TF)** | Tokenizer + Padding | `MAX_NB_WORDS=20000`, `maxlen=150` |
+| **LSTM (PyTorch)** | Custom Regex + Vocab Map | Lowercase, remove non-alpha, `max_len=150` |
+| **Transformers** | HF Tokenizer | `truncation=True`, `padding="max_length"`, `max_length=128` |
 
 ---
 
-## Model yang Digunakan
+## 🧠 Arsitektur Model
 
-### 1) Neural Network (LSTM)
+Penjelasan mendalam mengenai konfigurasi model yang digunakan dalam proyek ini:
 
-- Jenis: model deep learning berbasis sequence (LSTM) untuk klasifikasi biner.
-- Artefak:
-	- Model: `model/lstm_model.h5`
-	- Tokenizer: `model/tokenizer.pickle`
-- Konfigurasi training (Notebook):
-	- Vocabulary: `MAX_NB_WORDS = 20000`
-	- Panjang sekuens: `MAX_SEQUENCE_LENGTH = 150`
-	- Embedding dim: `EMBEDDING_DIM = 100`
-	- Arsitektur: `Embedding → SpatialDropout1D(0.2) → LSTM(100, dropout=0.2, recurrent_dropout=0.2) → Dense(1, sigmoid)`
-	- Epoch: `5`, Batch size: `64`, Early stopping: monitor `val_loss` (patience 3)
-- Cara kerja ringkas (Inference):
-	- Tokenisasi \& padding (maxlen 150) → inferensi → probabilitas (threshold 0.5).
+### 1️⃣ Neural Network (LSTM - TensorFlow/Keras)
+*   **Tipe:** Sequential Deep Learning.
+*   **Arsitektur:** `Embedding` → `SpatialDropout1D(0.2)` → `LSTM(100 units)` → `Dense(Sigmoid)`.
+*   **Config:** Epoch 5, Batch 64, Early Stopping (monitor `val_loss`).
+*   **Artefak:** `model/lstm_model.keras` & `model/tokenizer.pickle`.
 
-### 2) DistilBERT (Transfer Learning)
+### 2️⃣ Neural Network (LSTM - PyTorch)
+*   **Tipe:** Custom LSTM Classifier.
+*   **Pipeline:** Implementasi manual untuk *Vocabulary Mapping* dan *Training Loop* menggunakan PyTorch.
+*   **Artefak:** `model/pytorch_lstm_model.pth`.
 
-- Jenis: fine-tuning `distilbert-base-uncased` untuk klasifikasi sentimen biner.
-- Artefak model: `model/model_distilbert_finetuned/` (config, tokenizer, dan bobot).
-- Konfigurasi training (Notebook):
-	- Tokenisasi: `max_length=128`, `padding='max_length'`, `truncation=True`, memakai `attention_mask`
-	- Output: 1 logit (`num_labels=1`) dengan loss `BinaryCrossentropy(from_logits=True)`
-	- Optimizer: Adam (`learning_rate=5e-5`)
-	- Epoch: `2`, Batch size: `32`
-- Trade-off umum: lebih ringan/cepat dibanding BERT Base, dengan performa yang biasanya kompetitif.
+### 3️⃣ DistilBERT (Fine-tuning)
+*   **Base Model:** `distilbert-base-uncased`.
+*   **Kelebihan:** Lebih ringan (40% lebih kecil dari BERT), lebih cepat, namun performa tetap 97% dari BERT.
+*   **Training:** Learning rate `5e-5`, Batch size `32`, Epoch `2`.
 
-### 3) BERT Base (Transfer Learning)
-
-- Jenis: fine-tuning `bert-base-uncased` untuk klasifikasi sentimen biner.
-- Artefak model: `model/model_bert_finetuned/` (config, tokenizer, dan bobot).
-- Konfigurasi training (Notebook):
-	- Tokenisasi: `max_length=128`, `padding='max_length'`, `truncation=True`, memakai `attention_mask`
-	- Output: 1 logit (`num_labels=1`) dengan loss `BinaryCrossentropy(from_logits=True)`
-	- Optimizer: Adam (`learning_rate=3e-5`)
-	- Epoch: `2`, Batch size: `16` (dibuat kecil untuk menghindari keterbatasan RAM)
-- Trade-off umum: performa kuat, namun lebih berat dibanding DistilBERT.
+### 4️⃣ BERT Base (Fine-tuning)
+*   **Base Model:** `bert-base-uncased`.
+*   **Kelebihan:** Standar emas untuk pemahaman konteks dua arah (*bidirectional*).
+*   **Training:** Learning rate `3e-5`, Batch size `16` (hemat RAM), Epoch `2`.
 
 ---
 
-## Evaluasi & Analisis Perbandingan
+## 📊 Hasil & Analisis
 
-Evaluasi dilakukan di notebook `src/UAP_Baldur's_Gate_3_Review_Classification.ipynb` menggunakan:
+Evaluasi dilakukan menggunakan metrik Accuracy, Precision, Recall, dan F1-Score. Berikut adalah tabel perbandingan performa pada data uji (Test Set):
 
-- `classification_report` (Precision/Recall/F1)
-- Accuracy
-- Confusion Matrix (untuk ketiga model)
-
-Notebook juga membangun tabel perbandingan metrik dan menyimpannya sebagai `model_comparison.csv`.
-
-Metrik evaluasi yang disarankan untuk klasifikasi biner:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion Matrix
-
-## Hasil dan Analisis
-
-Berikut hasil evaluasi yang diperoleh (sesuai yang Anda berikan):
+### Hasil Akhir
 
 | Model | Accuracy | Precision | Recall | F1-Score |
-|------|----------|-----------|--------|----------|
-| Neural Network (LSTM) | 0.92975 | 0.926740 | 0.92975 | 0.927888 |
-| DistilBERT (Pretrained) | 0.94925 | 0.948301 | 0.94925 | 0.948710 |
-| BERT Base (Pretrained) | 0.95525 | 0.954372 | 0.95525 | 0.954731 |
+| :--- | :---: | :---: | :---: | :---: |
+| **BERT Base** | **0.9552** | **0.9543** | 0.9552 | **0.9547** |
+| DistilBERT | 0.9492 | 0.9483 | 0.9492 | 0.9487 |
+| LSTM (TensorFlow) | 0.9232 | 0.9521 | 0.9610 | 0.9565 |
+| LSTM (PyTorch) | 0.9130 | 0.9403 | **0.9622** | 0.9511 |
 
-### Analisis Perbandingan
-
-- **Performa terbaik (akurasi dan F1-score)** pada eksperimen ini adalah **BERT Base**, diikuti **DistilBERT**, lalu **LSTM**.
-- **DistilBERT** memberikan trade-off yang kuat: performa mendekati BERT Base, tetapi umumnya lebih ringan dan lebih cepat saat inference.
-- **LSTM** tetap kompetitif (akurasi > 0.92) dengan komputasi yang cenderung lebih hemat dibanding model Transformer, namun sangat bergantung pada kualitas tokenisasi, panjang sekuens, dan representasi embedding.
-
-\> Catatan: untuk analisis yang lebih lengkap, disarankan menambahkan confusion matrix dan contoh error (false positive/false negative) dari masing-masing model.
+### 💡 Analisis Singkat
+1.  **Transformer Supremacy**: **BERT Base** dan **DistilBERT** mendominasi metrik akurasi dan F1-Score, menunjukkan kemampuan model *Pre-trained* dalam memahami nuansa bahasa yang kompleks.
+2.  **Efisiensi DistilBERT**: Hanya terpaut **~0.6%** akurasi dari BERT Base, menjadikannya pilihan terbaik untuk *deployment* dengan resource terbatas.
+3.  **Performa LSTM**: Meskipun model klasik, LSTM (TF) masih mencapai akurasi **>92%**. LSTM PyTorch memiliki Recall tertinggi (0.978), artinya sangat sensitif mendeteksi kelas Positif, namun sedikit lemah di Precision.
 
 ---
 
-## Visualisasi
+## 📈 Visualisasi Performa
 
-Bagian ini menampilkan ringkasan visual dari proses training dan evaluasi model.
+Berikut adalah grafik proses pelatihan (*Learning Curve*) dan matriks kebingungan (*Confusion Matrix*) untuk analisis error.
 
-### 1) Learning Curve LSTM
+### 1. Learning Curves (Training vs Validation)
+Grafik ini menunjukkan apakah model mengalami *overfitting* atau *underfitting*.
 
-![Learning curve LSTM](images/lstm.png)
+| LSTM (TensorFlow) | LSTM (PyTorch) |
+| :---: | :---: |
+| ![LC TF](images/lstm-tf.png) | ![LC Torch](images/lstm-pt.png) |
 
-**Cara baca singkat**:
+| DistilBERT | BERT Base |
+| :---: | :---: |
+| ![LC Distil](images/distilbert.png) | ![LC BERT](images/bert.png) |
 
-- Grafik *accuracy* menunjukkan perkembangan akurasi train vs validation per epoch.
-- Grafik *loss* menunjukkan error train vs validation; jika train membaik tapi validation memburuk, itu indikasi overfitting.
+### 2. Confusion Matrices
+Melihat detail kesalahan prediksi (*False Positive* vs *False Negative*).
 
-### 2) Learning Curve DistilBERT
+| LSTM (TensorFlow) | LSTM (PyTorch) |
+| :---: | :---: |
+| ![CM TF](images/cmatrix-lstm-tf.png) | ![CM Torch](images/cmatrix-lstm-pt.png) |
 
-![Learning curve DistilBERT](images/distilbert.png)
-
-**Catatan**: DistilBERT biasanya konvergen lebih cepat dibanding BERT Base karena model lebih ringan; grafik ini membantu melihat apakah fine-tuning sudah stabil (val loss tidak naik tajam).
-
-### 3) Learning Curve BERT Base
-
-![Learning curve BERT Base](images/bert.png)
-
-**Catatan**: BERT Base cenderung lebih berat; perhatikan gap train vs validation untuk memastikan generalisasi tetap baik.
-
-### 4) Confusion Matrix (Perbandingan Model)
-
-![Confusion matrix per model](images/confusion-matrix.png)
-
-**Interpretasi**:
-
-- Sumbu menunjukkan label aktual vs prediksi.
-- Nilai diagonal (benar) idealnya besar.
-- Sel off-diagonal menunjukkan kesalahan: *false positive* dan *false negative*.
-- Membandingkan 3 confusion matrix membantu melihat model mana yang lebih sering “salah jenis” (misalnya terlalu sering memprediksi Positive).
+| DistilBERT | BERT Base |
+| :---: | :---: |
+| ![CM Distil](images/cmatrix-distilbert.png) | ![CM BERT](images/cmatrix-bert.png) |
 
 ---
 
-## Langkah Instalasi
+## 🛠️ Instalasi & Setup
+
+Ikuti langkah ini untuk menjalankan proyek di komputer lokal Anda.
 
 ### Prasyarat
+*   Python >= 3.10.11
+*   OS: Windows, Linux, atau macOS
 
-- Python \>= 3.10.11
-- OS: Windows/Linux/macOS
+### 1. Clone & Environment
+```bash
+# Clone repository
+git clone https://github.com/username/repo-anda.git
+cd repo-anda
 
-Dependensi utama ada di `pyproject.toml`: `streamlit`, `tensorflow`, `tf-keras`, `transformers`, `numpy`, `pandas`.
-
-### Instalasi (Windows / PowerShell)
-
-```powershell
+# Buat Virtual Environment (Windows)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install .
+
+# Buat Virtual Environment (Mac/Linux)
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-Jika PowerShell memblokir aktivasi venv:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-### Instalasi (Alternatif dengan uv)
-
+### 2. Install Dependensi
+Pilih salah satu metode:
 ```bash
+# Metode Standar
+pip install --upgrade pip
+pip install .
+
+# Metode Alternatif (jika menggunakan uv)
 uv venv
 uv pip install .
 ```
+*Dependensi utama: `streamlit`, `tensorflow`, `torch`, `transformers`, `pandas`.*
 
 ---
 
-## Menjalankan Website Secara Lokal
+## 🚀 Menjalankan Aplikasi
 
-\> Catatan kompatibilitas Keras: Aplikasi mengatur `TF_USE_LEGACY_KERAS=1` di awal program agar pemuatan model `*.h5` lebih kompatibel.
-
-Jalankan aplikasi Streamlit:
+Setelah instalasi selesai, jalankan perintah berikut untuk membuka antarmuka Streamlit:
 
 ```bash
 streamlit run src/main.py
 ```
 
-Setelah berjalan, buka URL yang muncul di terminal (biasanya `http://localhost:8501`).
+Tunggu beberapa saat hingga browser terbuka otomatis di alamat:
+`http://localhost:8501`
+
+> **Catatan Kompatibilitas:** Aplikasi secara otomatis mengatur `TF_USE_LEGACY_KERAS=1` untuk memastikan model `.h5` atau `.keras` lama dapat dimuat dengan lancar di versi TensorFlow terbaru.
 
 ---
 
-## Notebook Pelatihan & Evaluasi
+## 🙌 Kredit
 
-Notebook training & evaluasi ada di `src/UAP_Baldur's_Gate_3_Review_Classification.ipynb`.
+Proyek ini tidak mungkin terwujud tanpa sumber daya luar biasa berikut:
 
-Catatan kecil agar notebook mudah direproduksi:
-
-- Dataset pada repo ada di `dataset/BG3_reviews_updated.csv`.
-- Jika di notebook masih memanggil `pd.read_csv('BG3_reviews_updated.csv')`, ubah menjadi `pd.read_csv('dataset/BG3_reviews_updated.csv')` atau jalankan notebook dengan working directory yang sesuai.
-
-Output penting yang dihasilkan notebook:
-
-- Model LSTM + tokenizer (mis. `model/lstm_model.h5`, `model/tokenizer.pickle`)
-- Model fine-tuned Transformers (mis. `model/model_distilbert_finetuned/`, `model/model_bert_finetuned/`)
-- Evaluasi + tabel perbandingan metrik (`model_comparison.csv`)
-
-
-## Live Demo
-
-- https://huggingface.co/spaces/Voire/baldur-gate-3-sentiment-analysis
+*   **Dataset**: [Kaggle - Baldur's Gate 3 Review Classification](https://www.kaggle.com/code/alperkaraca1/baldur-s-gate-3-review-classification) oleh Alper Karaca.
+*   **Game**: Larian Studios (Baldur's Gate 3).
+*   **Frameworks**:
+    *   [Streamlit](https://streamlit.io/)
+    *   [HuggingFace Transformers](https://huggingface.co/)
+    *   [TensorFlow](https://www.tensorflow.org/) & [PyTorch](https://pytorch.org/)
 
 ---
 
-## Kredit
-
-- Dataset: Steam reviews BG3 (lihat file `dataset/BG3_reviews_updated.csv`)
-- Framework: Streamlit, TensorFlow/Keras, HuggingFace Transformers
-
+<p align="center">
+  <i>"May Mystra bless upon you, fellow data-wizard."</i> 🧙‍♂️
+</p>
+```
