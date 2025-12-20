@@ -231,7 +231,7 @@ Ikuti langkah ini untuk menjalankan proyek di komputer lokal Anda.
 ### 1. Clone & Environment
 ```bash
 # Clone repository
-git clone https://github.com/username/repo-anda.git
+git clone https://github.com/reddishowo/baldur-s-gate-3-review-classification.git
 cd repo-anda
 
 # Buat Virtual Environment (Windows)
